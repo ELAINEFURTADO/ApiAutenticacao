@@ -1,6 +1,8 @@
 ﻿using apiAutenticacao.Data;
 using apiAutenticacao.Models;
 using apiAutenticacao.Models.DTO;
+using apiAutenticacao.Models.Response;
+using apiAutenticacao.Services;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,9 +18,11 @@ namespace ApiAutenticacao.Controllers
     public class UsuariosController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly AuthService _authService;
 
-        public UsuariosController(AppDbContext context)
+        public UsuariosController(AppDbContext context, AuthService authservice)
         {
+            _authService = authservice;
             _context = context;
         }
 
@@ -73,24 +77,16 @@ namespace ApiAutenticacao.Controllers
             
             }
 
-        Usuario? usuarioEncontrado= await _context.Usuarios.FirstOrDefaultAsync(usuario => usuario.Email == dadosUsuario.Email);
+            ResponseLogin response = await _authService.Login(dadosUsuario);
 
-            if (usuarioEncontrado != null)
+            if (response.Erro)
             {
+                return BadRequest(response.Message);
+            
+            }
 
-                bool IsValidPassaword = Verify(dadosUsuario.Senha, usuarioEncontrado.Senha);
-
-                if (IsValidPassaword)
-                {
-                    {
-                        return Ok("Login realizado com sucessso");
-                    }
-
-                }
-                    return Unauthorized("Login não realizado. Email ou senha incorretos");
-             }
-
-                return NotFound("Usuário não encontrado");
+            return Ok(response);
+        
         }
 
 

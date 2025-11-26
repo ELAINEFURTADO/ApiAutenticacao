@@ -1,6 +1,7 @@
 ﻿using apiAutenticacao.Data;
 using apiAutenticacao.Models;
 using apiAutenticacao.Models.DTO;
+using apiAutenticacao.Models.Response;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static BCrypt.Net.BCrypt;
@@ -22,7 +23,7 @@ namespace apiAutenticacao.Services
         
         }
 
-        public async Task<string> Login( LoginDTO dadosUsuario)
+        public async Task<ResponseLogin> Login( LoginDTO dadosUsuario)
         {
 
 
@@ -38,14 +39,35 @@ namespace apiAutenticacao.Services
                 if (IsValidPassaword)
                 {
                     {
-                        return "Login realizado com sucessso";
+                        return new ResponseLogin
+                        {
+
+                            Erro = false,
+                            Message = "Login Realizado com Sucesso",
+                            Usuario = usuarioEncontrado
+
+                        };
                     }
 
                 }
-                return "Login não realizado. Email ou senha incorretos";
+                return new ResponseLogin
+                {
+
+                    Erro = true,
+                    Message = "Login não realizado Email ou senha incorreto",
+                    Usuario = null
+
+
+                };
             }
 
-            return "Usuário não encontrado";
+            return new ResponseLogin {
+
+                Erro = true,
+                Message = "Usuario não encontrado",
+
+
+            };
         }
 
 
