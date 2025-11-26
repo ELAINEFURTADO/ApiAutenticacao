@@ -13,7 +13,7 @@ namespace apiAutenticacao.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20251124232100_inicial")]
-    partial class inicial
+    partial class Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
